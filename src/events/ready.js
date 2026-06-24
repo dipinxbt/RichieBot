@@ -17,6 +17,11 @@ export default {
       startupLog(`Serving ${client.guilds.cache.size} guild(s)`);
       startupLog(`Loaded ${client.commands.size} commands`);
 
+      // Temporarily disabled reconciliation to speed up startup
+      // TODO: Re-enable after debugging startup issues
+      startupLog('Skipping reconciliation checks for faster startup...');
+      
+      /* DISABLED FOR DEBUGGING
       const reconciliationSummary = await reconcileReactionRoleMessages(client);
       startupLog(
         `Reaction role reconciliation: scanned ${reconciliationSummary.scannedMessages}, removed ${reconciliationSummary.removedMessages}, errors ${reconciliationSummary.errors}`
@@ -41,6 +46,7 @@ export default {
       startupLog(
         `Level role sync: scanned ${levelRoleSummary.scannedGuilds} guilds, pruned ${levelRoleSummary.prunedRewardEntries} stale rewards, re-awarded ${levelRoleSummary.rolesReAwarded} roles, errors ${levelRoleSummary.errors}`
       );
+      */
     } catch (error) {
       logger.error("Error in ready event:", error);
     }
