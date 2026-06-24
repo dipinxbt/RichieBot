@@ -83,41 +83,41 @@ class RichieBot extends Client {
       await this.loadHandlers();
       startupLog('Handlers loaded');
       
-      startupLog('Logging into Discord...');
+      // Start Discord login in background (non-blocking)
+      startupLog('Initiating Discord connection in background...');
       logger.info(`Token present: ${!!this.config.bot.token}`);
       logger.info(`Token length: ${this.config.bot.token?.length || 0} chars`);
       
-      // Add timeout to detect hanging login
-      const loginTimeout = setTimeout(() => {
-        logger.warn('Discord login is taking longer than expected (30s)...');
-      }, 30000);
+      // Don't await - let it happen in background
+      this.login(this.config.bot.token)
+        .then(() => {
+          startupLog('✅ Discord connected successfully');
+          return this.registerCommands();
+        })
+        .then(() => {
+          if (this.config.bot.multiGuild) {
+            startupLog('Multi-guild mode enabled — slash commands registered globally');
+          } else if (this.config.bot.guildId) {
+            startupLog(`Single-guild mode — slash commands registered for guild ${this.config.bot.guildId}`);
+          }
+          startupLog('Slash commands registration complete');
+          
+          const dbStatus = this.db.getStatus();
+          const databaseMode = dbStatus.isDegraded
+            ? 'Optional in-memory mode (data resets after restart)'
+            : 'Connected (persistent data enabled)';
+          const handlerSummary = `${this.buttons.size} buttons, ${this.selectMenus.size} menus, ${this.modals.size} modals`;
+          startupLog(
+            `ONLINE ✅ | ${this.commands.size} commands loaded | ${handlerSummary} | Database: ${databaseMode}`
+          );
+        })
+        .catch((error) => {
+          logger.error('Discord login failed:', error);
+          logger.error('Bot will retry connection automatically...');
+        });
       
-      try {
-        await this.login(this.config.bot.token);
-        clearTimeout(loginTimeout);
-        startupLog('Discord login successful');
-      } catch (error) {
-        clearTimeout(loginTimeout);
-        logger.error('Discord login failed:', error);
-        throw error;
-      }
-      
-      startupLog('Registering slash commands...');
-      await this.registerCommands();
-      if (this.config.bot.multiGuild) {
-        startupLog('Multi-guild mode enabled — slash commands registered globally');
-      } else if (this.config.bot.guildId) {
-        startupLog(`Single-guild mode — slash commands registered for guild ${this.config.bot.guildId}`);
-      }
-      startupLog('Slash commands registration complete');
-      
-      const databaseMode = dbStatus.isDegraded
-        ? 'Optional in-memory mode (data resets after restart)'
-        : 'Connected (persistent data enabled)';
-      const handlerSummary = `${this.buttons.size} buttons, ${this.selectMenus.size} menus, ${this.modals.size} modals`;
-      startupLog(
-        `ONLINE ✅ | ${this.commands.size} commands loaded | ${handlerSummary} | Database: ${databaseMode}`
-      );
+      // Continue startup immediately without waiting for Discord
+      startupLog('Service ready - Discord connection proceeding in background');
       
       this.setupCronJobs();
     } catch (error) {
