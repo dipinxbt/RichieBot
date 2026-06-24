@@ -84,8 +84,23 @@ class RichieBot extends Client {
       startupLog('Handlers loaded');
       
       startupLog('Logging into Discord...');
-      await this.login(this.config.bot.token);
-      startupLog('Discord login successful');
+      logger.info(`Token present: ${!!this.config.bot.token}`);
+      logger.info(`Token length: ${this.config.bot.token?.length || 0} chars`);
+      
+      // Add timeout to detect hanging login
+      const loginTimeout = setTimeout(() => {
+        logger.warn('Discord login is taking longer than expected (30s)...');
+      }, 30000);
+      
+      try {
+        await this.login(this.config.bot.token);
+        clearTimeout(loginTimeout);
+        startupLog('Discord login successful');
+      } catch (error) {
+        clearTimeout(loginTimeout);
+        logger.error('Discord login failed:', error);
+        throw error;
+      }
       
       startupLog('Registering slash commands...');
       await this.registerCommands();
