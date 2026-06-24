@@ -1,0 +1,10 @@
+# pack-refs with: peeled fully-peeled sorted 
+632683e9d3c8dae81648301a4e501db937c90279 refs/remotes/origin/copilot/reset-code-to-main
+0c57e2e7b33d66cf9facf22bcf530fbb9686c1a7 refs/remotes/origin/dependabot/npm_and_yarn/form-data-4.0.6
+1d7c3dd99ec74c0d689ca3852d1cce4501a49eda refs/remotes/origin/fix/source-fixes
+6c95cbd43156f44a43b525dafc0b6fec14248550 refs/remotes/origin/main
+cbc2cc942bfe0ccf5d57a09927e95086c17dcbbc refs/tags/v1.0.0
+e473e2e198e78361c0e35eb9e51cfd3027fc63ee refs/tags/v1.1.0
+b70935e231d78b090b1954bb7ecbe5c26b8febfb refs/tags/v1.1.1
+06c81d9d10229b2ab0a13bbb1e4db7e539f42100 refs/tags/v2.0.0
+bbd1a06047e19779d2a8a605f7f1e17154709e9c refs/tags/v2.1.0
